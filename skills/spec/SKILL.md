@@ -71,6 +71,11 @@ Then state:
 - The assumptions. What must be true for the plan to hold?
 - The implementation choices still open, with a default.
 
+Before implementation, if the request leaves component ownership ambiguous or
+conflicts with the current architecture, pause and ask one direct question that
+names the proposed owner of each affected responsibility. Do not silently
+preserve an incumbent responsibility and design around that assumption.
+
 Ask only questions that block the plan. Put the rest in the open questions
 section with an owner and a default.
 
