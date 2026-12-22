@@ -24,3 +24,8 @@ documents version-specific behavior.
 
 Leave out details that do not help a reader use or maintain the code, such as
 restating an obvious command or explaining the review process.
+
+Assume an experienced senior reader who knows the common tools. Omit basic setup
+steps, such as cloning the repository, installing a standard tool, or editing a
+configuration file. State the project-specific values and the command that
+matters.
