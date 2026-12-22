@@ -14,6 +14,14 @@ subdirectory. Do not create worktrees as siblings of the repository. Before
 creating one, ensure `.agents/worktree/` is listed in the repository's
 `.gitignore`.
 
+## E2E environments
+
+Give every E2E cluster and its derived resources a stable, unique tag so
+parallel local or CI runs do not collide. Locally derive the tag from the UTC
+date and short Git commit. In CI, include the CI run identity, such as the
+GitHub run ID and attempt, or a runner-specific tag. Do not rely on a static
+cluster name in CI. Allow an explicit tag override for unusual environments.
+
 ## Documentation and comments
 
 Write documentation, comments, examples, and other persistent text for the
