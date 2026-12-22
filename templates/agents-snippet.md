@@ -13,3 +13,14 @@ Create every project worktree under the repository's `.agents/worktree/`
 subdirectory. Do not create worktrees as siblings of the repository. Before
 creating one, ensure `.agents/worktree/` is listed in the repository's
 `.gitignore`.
+
+## Documentation and comments
+
+Write documentation, comments, examples, and other persistent text for the
+merged repository, not the review branch. Assume the reader is on the default
+branch. Do not add branch names, "while reviewing this PR", "after merge", or
+other temporary review instructions. Mention a branch only when the repository
+documents version-specific behavior.
+
+Leave out details that do not help a reader use or maintain the code, such as
+restating an obvious command or explaining the review process.
