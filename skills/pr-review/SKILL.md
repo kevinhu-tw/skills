@@ -94,6 +94,10 @@ the change, say what is missing instead of guessing.
   stale? What is the source of truth?
 - Extensibility: does the change add a general mechanism or a special case? Is
   the mechanism justified by more than one caller?
+- Consumer-specific defaults: do not special-case producer defaults for one
+  downstream configuration when the mechanism itself is generic. Document the
+  consumer policy with its configuration and test the integration using explicit
+  producer inputs.
 - Consistency: does it follow existing patterns or invent a parallel one?
 - Duplication: is there already a function, type, or workflow that does this?
 
