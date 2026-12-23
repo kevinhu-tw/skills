@@ -239,6 +239,10 @@ what is left behind.>
 Adapt the headings to the repository. Do not leave empty sections. If a section
 does not apply, remove it and say why in the implementation decisions.
 
+Whenever the spec uses an unordered list, format every item as
+`- **Short summary**: detailed explanation`. Apply this to template sections
+too, replacing placeholder-only bullets with meaningful summaries.
+
 ## Detail level
 
 Specify what changes an interface, a contract, a state transition, a security
