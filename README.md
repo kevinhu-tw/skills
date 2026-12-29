@@ -14,6 +14,7 @@ Code, Cursor, and Codex read.
 | `adr` | `/adr` | Record one decision and its evidence in the repository's ADR system |
 | `spec` | `/spec` | Write or review an implementation spec that an AI agent can execute |
 | `reflect` | `/reflect` | Turn corrections into the smallest useful skill patch |
+| `ci-debug` | `/ci-debug` | Triage a failing GitHub Actions run from the first failing step to a verified fix |
 
 ### repo-quiz
 
@@ -131,6 +132,24 @@ output, and stop condition.
 /reflect
 /reflect pr-create
 /reflect this session
+```
+
+### ci-debug
+
+Triage a red pipeline with evidence instead of reruns. It reads the run, job,
+failed log, and artifacts, finds the first failing step, and classifies the
+failure as workflow, runner host, or application before proposing a fix.
+
+It carries the hard-won failure modes of the self-hosted `mlops-ghrunner` pool:
+a shared-home global git config poisoning the next job's checkout, SSH being
+unusable inside the runner's user namespace, missing host tools, inotify
+exhaustion breaking kind workers, chart defaults that point at pruned branch
+tags, and private module auth through a scoped token. It ends with a fixed
+report: verdict, evidence, fix, verification, and open items.
+
+```text
+/ci-debug
+/ci-debug https://github.com/org/repo/actions/runs/123/job/456
 ```
 
 ### Automatic trigger
