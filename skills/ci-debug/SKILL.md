@@ -43,9 +43,10 @@ Download the artifacts before they expire, then read them:
 gh run download <run-id> -D /tmp/run-artifacts
 ```
 
-The E2E artifact contains `summary.md`, `up.log`, `install.log`, `runtest.log`,
-and `cleanup.log`. The summary's image table names the source of every image
-(`E2E override` or `Chart default`), which is often the answer.
+The skip-e2e artifact contains `summary.md`, `up.log`, `install.log`,
+`runtest.log`, and `cleanup.log`. The summary's image table names the source of
+every image (`E2E override` or `Chart default`), which is often the answer. The
+tw-healthchain artifact is different; see the tw-healthchain section below.
 
 ## 2. Classify by first failing step
 
@@ -244,6 +245,61 @@ record it as noise and move on.
 - The private `github.com/tensorwavecloud/decoy` module is read over HTTPS with
   the `CI_TOKEN` secret.
 
+### tw-healthchain E2E
+
+The repository `tensorwave-sandbox/tw-healthchain` has a different, single-job
+workflow: `.github/workflows/e2e.yaml`. It runs on the same
+`mlops-ghrunner-e2e` label and:
+
+1. installs Go, Decoy, kind, Helm, and kubectl;
+2. builds the cluster with `make cluster-up`, `make argocd-install`, and
+   `make apps-install`;
+3. runs `make e2e` (baseline suite, then the ECC fault suite);
+4. collects diagnostics on failure;
+5. deletes `tw-healthchain-e2e-ci-<run>-<attempt>` with `make cluster-delete`
+   on every exit path once Decoy has written cluster state.
+
+Triggers are `workflow_dispatch`, a push to `main`, and `pull_request` types
+`opened, synchronize, reopened, labeled` gated on the `e2e` label. A newer push
+to a labelled PR replaces the old run; unrelated label changes get their own
+concurrency group and are ignored. Main runs are never cancelled.
+
+`CI_TOKEN` is the single private credential. It is used for the Decoy install
+(`go install github.com/tensorwavecloud/decoy/cmd/decoy@v0.0.4`), the GHCR chart
+and image pulls, and the `tensorwavecloud/skip` Git repository. The workflow
+scopes the Go rewrite to `github.com/tensorwavecloud/` through
+`GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_0`, not a global git config. It writes the
+token to a `$RUNNER_TEMP` file for the Makefile, which creates the Argo CD
+repository credentials and Kubernetes pull secrets.
+
+Manual dispatch inputs override component images and chart versions. An empty
+input keeps the value committed in `e2e/applicationsets`, so a blank field is
+normal, not a failure:
+
+- `tw_auto_recovery_image_repo`, `tw_auto_recovery_image_tag`,
+  `tw_auto_recovery_chart_version`
+- `tw_gpuhc_controller_image_repo`, `tw_gpuhc_controller_image_tag`,
+  `tw_gpuhc_controller_chart_version`
+- `skip_slurmd_image_repo`, `skip_slurmd_image_tag`, `skip_chart_version`
+
+Local equivalents: copy `.env.example` to `.env` and set `GHCR_USERNAME` plus
+`GHCR_TOKEN_FILE`; the same overrides are the `TW_*`/`SKIP_*` Make variables.
+`make apps-render` renders them into `.e2e/applicationsets/` (gitignored) and
+`make apps-install` applies that copy.
+
+The committed `tw-gpuhc-controller` image tag is `e2e-pr16-bf521d3`, a PR-style
+tag. If a default run fails with `ErrImagePull`/`not found`, check the tag with
+the manifest probe in 3.6 before assuming the workflow or chart is wrong; a
+manual dispatch can override `tw_gpuhc_controller_image_tag`.
+
+The workflow sets `ORBSTACK=0` and strips the `rosetta:` block into
+`$RUNNER_TEMP` because the E2E runner is native Linux. Do not remove the block
+from the committed `e2e/decoy/cluster.yaml`; macOS runs still need it.
+
+Failure artifacts are named `e2e-<run>-<attempt>` and contain `status.txt`,
+`nodes.txt`, `pods.txt`, `applications.yaml`, `events.txt`, and
+`decoy-status.txt`.
+
 ## 5. Report
 
 Use this template. Keep host actions out of the repo-change list.
@@ -264,4 +320,6 @@ Open items: <anything intentionally left>
 - Do not rerun to "see".
 - Do not chmod `/etc/ssh` and expect SSH to work while the user namespace exists.
 - Do not point chart defaults or image pins at `branch-` tags.
+- Do not treat an empty tw-healthchain dispatch input as missing config; an
+  empty input selects the value committed in `e2e/applicationsets`.
 - Do not assume the runner that failed represents the pool.
