@@ -17,10 +17,12 @@ commit.
 
 ## Project worktrees
 
-Create every project worktree under the repository's `.agents/worktree/`
-subdirectory. Do not create worktrees as siblings of the repository. Before
-creating one, ensure `.agents/worktree/` is listed in the repository's
-`.gitignore`.
+Create every project worktree under the repository's `.agents/worktrees/`
+subdirectory and prefix its branch with `xhu/`, for example
+`.agents/worktrees/ci-e2e-github-action` on branch `xhu/ci-e2e-github-action`.
+Do not create worktrees as siblings of the repository or under an agent-specific
+workspace such as `~/orca/workspaces`. Before creating one, ensure
+`.agents/worktrees/` is listed in the repository's `.gitignore`.
 
 ## E2E environments
 
