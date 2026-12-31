@@ -7,6 +7,14 @@ patch to the relevant skill. If the statement is exploratory ("maybe", "what do
 you think", "could we"), propose the patch and ask one question. If the message
 also contains a task, finish that task first unless the change affects it.
 
+## Version control
+
+Commit and push the intended changes when a task is complete. Leave changes
+uncommitted only when the user asks, when the work is exploratory, when a gate is
+failing, or when another concern makes the change unsafe to publish. Keep
+secrets, local environment files, and unrelated worktree changes out of the
+commit.
+
 ## Project worktrees
 
 Create every project worktree under the repository's `.agents/worktree/`
